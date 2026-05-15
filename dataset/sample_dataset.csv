@@ -1,0 +1,13 @@
+Date,Value,Secondary Value,Category,Group
+2025-01-01,120,38,Alpha,North
+2025-02-01,135,42,Beta,South
+2025-03-01,128,41,Alpha,East
+2025-04-01,150,47,Gamma,West
+2025-05-01,168,50,Beta,North
+2025-06-01,172,53,Alpha,South
+2025-07-01,181,57,Gamma,East
+2025-08-01,190,58,Beta,West
+2025-09-01,205,64,Alpha,North
+2025-10-01,214,67,Gamma,South
+2025-11-01,226,71,Beta,East
+2025-12-01,240,75,Alpha,West
