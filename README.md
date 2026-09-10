@@ -1,145 +1,109 @@
-# Universal Dataset Analysis Dashboard
+# Universal Dataset Analysis & Forecasting Dashboard
 
-A beginner-friendly Streamlit dashboard that can analyze almost any CSV dataset. It automatically detects date, numeric, and category/text columns, then creates KPI cards, charts, basic forecasting, cleaned data export, and a Power BI embedding section.
+A modern, domain-agnostic Streamlit analytics dashboard that can ingest and analyze almost any CSV dataset. It automatically cleans dirty data, detects date, numeric, and categorical columns, and renders interactive KPI cards, exploratory visualizations, time-series forecasting, and Power BI export capabilities.
 
-The app does not require domain-specific columns. It works with any CSV that has at least one numeric column for metric analysis, and it adds trend/forecast charts when a usable date column exists.
+The app works with any uploaded CSV file containing at least one numeric column for metric analysis, dynamically adjusting trend and forecast models based on the detected schema.
 
-## Features
+---
 
-- Upload any CSV dataset.
-- Automatically detect:
-  - Date columns
-  - Numeric columns
-  - Category/text columns
-- Clean missing values.
-- Convert number-like text values such as `1,200` or `45%`.
-- Show dataset overview metrics:
-  - Rows
-  - Columns
-  - Missing values
-  - Duplicate rows
-- Show metric KPI cards:
-  - Total selected metric
-  - Average selected metric
-  - Maximum selected metric
-- Create visualizations:
-  - Trend chart when a date column exists
-  - Top category bar chart
-  - Numeric distribution histogram
-  - Correlation heatmap for numeric columns
-- Forecast future values using Scikit-learn Linear Regression.
-- Export cleaned dataset as CSV for Power BI.
-- Include a Power BI iframe embedding example.
+## ✨ Features
 
-## Project Structure
+- **CSV File Ingestion:** Upload any standard CSV file (supports multi-encoding reads like `UTF-8`, `Latin-1`, and `CP1252`).
+- **Automated Schema Classification:**
+  - Date / Timestamp columns
+  - Numerical Metric columns (with automatic string cleaning for `$`, `%`, and `,`)
+  - Categorical / Text columns
+- **Robust Data Cleaning:** Missing value imputation, spaces trimming, and duplicate column header resolution.
+- **Dataset Overview Metrics:** Rows, Columns, Missing Values count, and Duplicate Rows count.
+- **Dynamic KPI Tracking:** Total, Average, and Maximum aggregations for any selected metric.
+- **Exploratory Visualizations:**
+  - Time-series trend chart (with monthly resampling)
+  - Top-10 category breakdown bar chart
+  - Numerical value distribution histogram
+  - Annotated correlation matrix heatmap
+- **Machine Learning Forecasting:** Time-series forecasting using Scikit-learn's `LinearRegression` model across user-selected monthly horizons or row index steps.
+- **Power BI Integration:** Cleaned CSV data exporter and built-in iframe report viewer.
+
+---
+
+## 📁 Project Structure
 
 ```text
-universal-dataset-dashboard/
-|-- app.py
-|-- requirements.txt
-|-- README.md
-|-- dataset/
-|   |-- sample_dataset.csv
+universal-dataset-analyzer/
+│── app.py                 # Streamlit UI presentation layer & page routing
+│── config.py              # Centralized settings, constants & dark-mode CSS styling
+│── data_processor.py      # Multi-encoding ingestion, schema detection & data cleaning
+│── forecasting.py         # Data summary aggregations & Scikit-learn Linear Regression model
+│── visualizations.py      # Matplotlib plotting engine (Line, Bar, Histogram, Heatmap, Forecast)
+│── utils.py               # Reusable helper utilities (Formatting, column picker, CSV export stream)
+│── requirements.txt       # Project dependencies
+└── README.md              # Project documentation
 ```
 
-## How It Works
+---
 
-1. Upload any CSV file, or use the included neutral sample dataset.
-2. The app cleans column names and missing values.
-3. It detects useful column types.
-4. You choose the metric, date column, category column, aggregation, and forecast period from the sidebar.
-5. The dashboard updates automatically.
+## ⚙️ How It Works
 
-## How To Run
+1. Upload any CSV file using the file uploader in the sidebar.
+2. The data processing engine cleans column headers, handles missing values, and strips text formatting from numeric-like strings.
+3. Automatically classifies column types into Dates, Metrics, and Categories.
+4. Select desired metrics, date ranges, aggregations (`sum`, `mean`, `count`), and forecast horizons from the sidebar controls.
+5. The dashboard dynamically updates all charts and machine learning predictions.
 
-1. Create and activate a virtual environment:
+---
 
-```bash
-python -m venv .venv
-.venv\Scripts\activate
-```
+## 🚀 How To Run
 
-2. Install dependencies:
+1. **Create and activate a virtual environment:**
 
-```bash
-pip install -r requirements.txt
-```
+   ```bash
+   py -3 -m venv .venv
+   .venv\Scripts\activate
+   ```
 
-3. Start the Streamlit app:
+2. **Install dependencies:**
 
-```bash
-streamlit run app.py
-```
+   ```bash
+   pip install -r requirements.txt
+   ```
 
-4. Open the local URL shown in the terminal, usually:
+3. **Start the Streamlit application:**
+
+   ```bash
+   py -3 -m streamlit run app.py
+   ```
+
+4. **Open the local URL shown in your terminal:**
+
+   ```text
+   http://localhost:8501
+   ```
+
+---
+
+## 🔮 Forecasting Approach
+
+The forecasting module uses Scikit-learn's `LinearRegression`:
+
+- **Date-Based Datasets:** Aggregates the target metric monthly and predicts future values across user-selected calendar months.
+- **Non-Date Datasets:** Aggregates by row order (`Step`) and projects predictions across future sequence steps.
+
+---
+
+## 🔌 Power BI Integration
+
+Use the **Power BI Integration** page to export sanitized CSV datasets (`cleaned_dataset_for_power_bi.csv`) ready for Power BI Desktop ingestion. You can also paste your published Power BI embed URL into the app to view live reports directly inside the dashboard viewport.
+
+---
+
+## 📄 Resume Description
+
+> Built a universal CSV analysis and forecasting dashboard using Python, Streamlit, Pandas, Matplotlib, and Scikit-learn. Implemented automated schema classification, encoding fallback ingestion, dynamic EDA visualizations, Linear Regression time-series forecasting, and Power BI integration.
+
+---
+
+## 🏷️ GitHub Topics
 
 ```text
-http://localhost:8501
-```
-
-## Forecasting Approach
-
-The forecasting section uses a simple Linear Regression model:
-
-- If a date column exists, the app groups the selected metric by month.
-- If no date column exists, the app forecasts using row order.
-- The selected numeric metric becomes the prediction target.
-- Future values are predicted for the selected number of periods.
-
-This keeps the project simple and easy to explain in interviews. For advanced forecasting, you can later add ARIMA, Prophet, XGBoost, or other time-series models.
-
-## Exact Universal Replacements
-
-The dashboard was made dataset-independent with these replacements:
-
-```python
-SAMPLE_DATA_PATH = "dataset/sample_dataset.csv"
-```
-
-```python
-def format_metric_value(value):
-    return f"{value:,.2f}"
-```
-
-```python
-default_metric = get_default_column(numeric_columns, [])
-default_date = get_default_column(date_columns, ["Date"])
-default_category = get_default_column(categorical_columns, [])
-```
-
-These changes remove sales-specific metric priority, currency formatting assumptions, and the Superstore sample dependency from the app logic.
-
-## Power BI Integration
-
-Use the **Power BI Integration** page inside the Streamlit app to download the cleaned dataset as:
-
-```text
-cleaned_dataset_for_power_bi.csv
-```
-
-Import that CSV into Power BI Desktop to create a professional dashboard. After publishing a Power BI report, replace the placeholder iframe with your own report embed URL:
-
-```html
-<iframe
-    title="Power BI Dashboard"
-    width="100%"
-    height="600"
-    src="https://app.powerbi.com/reportEmbed?reportId=YOUR_REPORT_ID&groupId=YOUR_GROUP_ID"
-    frameborder="0"
-    allowFullScreen="true">
-</iframe>
-```
-
-## Resume-Ready Project Description
-
-Built a universal CSV analysis dashboard using Python, Streamlit, Pandas, Matplotlib, and Scikit-learn. Implemented automatic column detection, data cleaning, KPI metrics, trend analysis, category analysis, distribution charts, correlation heatmap, Linear Regression forecasting, cleaned dataset export, and Power BI embed support.
-
-## GitHub Project Description
-
-Universal dataset analysis and forecasting dashboard built with Streamlit, Pandas, Matplotlib, and Scikit-learn. Upload any CSV, auto-detect column types, explore KPIs and charts, forecast future values, export cleaned data, and connect with Power BI.
-
-## Suggested GitHub Topics
-
-```text
-streamlit, data-analysis, machine-learning, linear-regression, pandas, matplotlib, powerbi, csv-dashboard, data-science-project
+streamlit, data-analysis, machine-learning, linear-regression, pandas, matplotlib, powerbi, csv-dashboard, data-science
 ```
